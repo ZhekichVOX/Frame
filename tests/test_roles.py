@@ -32,8 +32,12 @@ def test_teacher_can_add_student_and_change_assignment(client):
     student_page = client.get("/groups/1/")
     assert "Изменить состав" not in student_page.content.decode()
     assert "Выйти" not in student_page.content.decode()
-    assert not student_page.wsgi_request.user.is_authenticated
+    assert student_page.wsgi_request.user.is_authenticated
     assert client.get(path).status_code == 403
+    assert client.post("/teacher/logout/").status_code == 403
+    response = client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
+    assert response.url == "/groups/1/"
+    assert client.get(path).status_code == 200
 
 
 def test_staff_without_permissions_cannot_edit(client):

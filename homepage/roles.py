@@ -1,8 +1,8 @@
 from urllib.parse import urlencode, urlsplit
 
 from django.contrib.admin.forms import AdminAuthenticationForm
-from django.contrib.auth import logout
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -58,10 +58,7 @@ def switch_role(request):
     role = request.POST.get("role")
     if role == "teacher" and not request.user.is_staff:
         return redirect(f"{reverse('teacher_login')}?{urlencode({'next': destination})}")
-    if role == "teacher":
-        request.session["frame_role"] = "teacher"
-    elif request.user.is_staff:
-        logout(request)
+    request.session["frame_role"] = "teacher" if role == "teacher" else "student"
     if role != "teacher":
         try:
             target = resolve(urlsplit(destination).path)
@@ -84,3 +81,10 @@ class TeacherLoginView(LoginView):
 
     def get_redirect_url(self):
         return return_to(self.request, super().get_redirect_url())
+
+
+class TeacherLogoutView(LogoutView):
+    def post(self, request, *args, **kwargs):
+        if not role_context(request)["teacher_mode"]:
+            raise PermissionDenied
+        return super().post(request, *args, **kwargs)
