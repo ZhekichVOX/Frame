@@ -115,3 +115,10 @@ a:hover { color: var(--brand-dark); }
 .header-logout:hover { color: #fff; background: #254c77; }
 
 .group-editor { max-width: 34rem; }
+
+.record-tools { display: grid; justify-items: end; gap: .45rem; }
+.record-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (max-width: 760px) {
+    .portal-record:has(.record-actions) { grid-template-columns: auto minmax(0, 1fr); }
+    .record-tools { grid-column: 2; justify-items: start; }
+}

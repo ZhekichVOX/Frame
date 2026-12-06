@@ -86,6 +86,8 @@ def test_teacher_manages_groups_without_leaving_frame(client):
     client.post("/mode/", {"role": "teacher", "next": "/groups/"})
     html = client.get("/groups/").content.decode()
     assert 'href="/groups/new/"' in html
+    assert 'href="/groups/1/composition/#add-student"' in html
+    assert 'href="/groups/1/edit/"' in html
     form = client.get("/groups/new/")
     assert "Название группы" in form.content.decode()
     assert client.post("/groups/new/", {"name": "Проверка", "course": "7"}).status_code == 200

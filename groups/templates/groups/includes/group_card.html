@@ -6,5 +6,17 @@
         </h2>
         <p class="record-meta">{{ group.course_title }} · Студентов: {{ students_count }}</p>
     </div>
-    <div class="record-status">{% include "subgroups/includes/split_status.html" %}</div>
+    <div class="record-tools">
+        <div class="record-status">{% include "subgroups/includes/split_status.html" %}</div>
+        {% if can_edit_composition or teacher_mode and perms.groups.change_group %}
+            <div class="record-actions">
+                {% if can_edit_composition %}
+                    <a class="btn btn-outline-primary btn-sm" href="{% url 'groups:composition' group.id %}#add-student">Добавить студента</a>
+                {% endif %}
+                {% if teacher_mode and perms.groups.change_group %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'groups:edit' group.id %}">Редактировать группу</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
 </article>
