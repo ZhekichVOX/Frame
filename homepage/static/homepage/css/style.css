@@ -91,7 +91,8 @@ a:hover { color: var(--brand-dark); }
 
 .role-switch { display: flex; margin-inline-start: auto; padding: .18rem; gap: .12rem; border: 1px solid #7694b7; border-radius: .55rem; }
 .role-switch button { background: transparent; padding: .35rem .65rem; border: 0; border-radius: .35rem; color: #e4eef9; font: inherit; font-size: .85rem; }
-.role-switch button[aria-pressed="true"] { background: #e8f2ff; color: #193d68; font-weight: 650; }
+.role-switch button[aria-pressed="true"] { background: #fff; color: #193d68; font-weight: 650; }
+.role-switch button[aria-pressed="false"]:hover { background: #254c77; color: #fff; }
 .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
 .role-login { max-width: 29rem; }
 .role-login label, .composition-form label { display: block; margin-bottom: .28rem; }

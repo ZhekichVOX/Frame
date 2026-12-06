@@ -33,7 +33,7 @@
                 {% elif request.user.is_staff %}
                     <button type="submit" name="role" value="teacher" aria-pressed="{% if teacher_mode %}true{% else %}false{% endif %}">Преподаватель</button>
                 {% else %}
-                    <button type="submit" name="role" value="teacher">Войти как преподаватель</button>
+                    <button type="submit" name="role" value="teacher" aria-pressed="false" title="Войти как преподаватель">Преподаватель</button>
                 {% endif %}
             </form>
         </div>
