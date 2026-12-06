@@ -43,8 +43,9 @@ def test_teacher_login_does_not_redirect_back_to_login(client):
     nested = "/teacher/login/?next=/teacher/login/?next=/groups/"
     response = client.get(nested)
     html = response.content.decode()
-    assert "К просмотру" in html
-    assert "Войти как преподаватель" not in html
+    assert '>Студент</button>' in html
+    assert 'disabled>Преподаватель</button>' in html
+    assert 'class="nav-link active"' in html
     response = client.post("/mode/", {"role": "teacher", "next": nested})
     assert response.url == "/teacher/login/?next=%2Fgroups%2F"
     response = client.post("/mode/", {"role": "student", "next": nested})

@@ -22,13 +22,18 @@ def role_context(request):
         request.resolver_match is not None
         and request.resolver_match.view_name == "teacher_login"
     )
+    destination = return_to(
+        request, request.GET.get("next", "") if on_teacher_login else request.get_full_path(),
+    )
+    section = request.resolver_match.namespace if request.resolver_match else ""
+    if on_teacher_login:
+        section = resolve(urlsplit(destination).path).namespace
     return {
+        "navigation_section": section,
         "teacher_mode": teacher,
         "can_edit_composition": teacher and request.user.has_perms(COMPOSITION_PERMISSIONS),
         "on_teacher_login": on_teacher_login,
-        "role_destination": return_to(
-            request, request.GET.get("next", "") if on_teacher_login else request.get_full_path(),
-        ),
+        "role_destination": destination,
     }
 
 
