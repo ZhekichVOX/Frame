@@ -19,3 +19,4 @@ __pycache__/
 
 # Django
 db.sqlite3
+data/frame-pr7.sqlite3
