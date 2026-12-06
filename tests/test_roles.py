@@ -78,3 +78,26 @@ def test_teacher_logout_ends_session_and_restores_student_view(client):
     assert response.redirect_chain == [("/", 302)]
     assert "Выйти" not in response.content.decode()
     assert client.get("/groups/1/composition/").status_code == 403
+
+def test_teacher_manages_groups_without_leaving_frame(client):
+    assert client.get("/groups/new/").status_code == 403
+    teacher = get_user_model().objects.create_superuser("teacher-groups", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher", "next": "/groups/"})
+    html = client.get("/groups/").content.decode()
+    assert 'href="/groups/new/"' in html
+    form = client.get("/groups/new/")
+    assert "Название группы" in form.content.decode()
+    assert client.post("/groups/new/", {"name": "Проверка", "course": "7"}).status_code == 200
+    created = client.post("/groups/new/", {"name": "Проверка", "course": "2"})
+    assert created.status_code == 302
+    detail = created.url
+    assert "Проверка" in client.get(detail).content.decode()
+    updated = client.post(detail + "edit/", {"name": "Новая группа", "course": "3"})
+    assert updated.url == detail
+    assert "Новая группа" in client.get(detail).content.decode()
+    assert client.post("/groups/1/delete/").status_code == 409
+    assert client.get(detail + "delete/").status_code == 200
+    assert client.get(detail).status_code == 200
+    assert client.post(detail + "delete/").url == "/groups/"
+    assert client.get(detail).status_code == 404

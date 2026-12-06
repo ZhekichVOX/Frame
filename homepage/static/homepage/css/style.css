@@ -113,3 +113,5 @@ a:hover { color: var(--brand-dark); }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-inline-start: auto; }
 .header-logout { color: #e4eef9; background: transparent; padding: .35rem .6rem; border: 1px solid #7694b7; border-radius: .45rem; font: inherit; font-size: .85rem; }
 .header-logout:hover { color: #fff; background: #254c77; }
+
+.group-editor { max-width: 34rem; }

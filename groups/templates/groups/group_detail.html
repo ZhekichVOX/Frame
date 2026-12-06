@@ -17,21 +17,33 @@
                     <a class="btn btn-primary mb-3" href="{% url 'groups:composition' group.id %}">Изменить состав</a>
                 {% endif %}
                 {% if teacher_mode and perms.groups.change_group %}
-                    <a class="btn btn-outline-secondary mb-3" href="{% url 'admin:groups_group_change' group.id %}">Редактировать группу</a>
+                    <a class="btn btn-outline-secondary mb-3" href="{% url 'groups:edit' group.id %}">Редактировать группу</a>
                 {% endif %}
 
+                {% if teacher_mode and perms.groups.delete_group %}
+                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
+                {% endif %}
                 <p class="card-text">
                     <strong>ID:</strong> {{ group.id }}
                 </p>
 
+                {% if teacher_mode and perms.groups.delete_group %}
+                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
+                {% endif %}
                 <p class="card-text">
                     <strong>Курс:</strong> {{ group.course }}
                 </p>
 
+                {% if teacher_mode and perms.groups.delete_group %}
+                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
+                {% endif %}
                 <p class="card-text">
                     <strong>Студентов:</strong> {{ students|length }}
                 </p>
 
+                {% if teacher_mode and perms.groups.delete_group %}
+                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
+                {% endif %}
                 <p class="card-text">
                     <strong>Подгруппы:</strong>
                     {% include "subgroups/includes/split_status.html" %}

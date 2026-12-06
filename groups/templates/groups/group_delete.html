@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Удалить группу — Подгруппы{% endblock %}
+{% block content %}
+    <h1 class="page-title mb-3">Удалить группу {{ group.name }}?</h1>
+    <section class="portal-panel group-editor">
+        {% if blocked %}
+            <p role="alert">Группа содержит студентов или подгруппы. Сначала перенесите студентов и удалите подгруппы.</p>
+            <a class="btn btn-outline-secondary" href="{% url 'groups:detail' group.id %}">К группе</a>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="page-heading">
+                    <button class="btn btn-danger" type="submit">Удалить группу</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'groups:detail' group.id %}">Отмена</a>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}
