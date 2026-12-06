@@ -1,24 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}
-    Подгруппы – Подгруппы
-{% endblock %}
+{% block title %}Подгруппы{% endblock %}
 
 {% block content %}
-    <h1 class="page-title">Подгруппы</h1>
-    <p class="text-muted">Всего подгрупп: {{ subgroups|length }}</p>
-
-    <div class="row g-3">
-        {% for subgroup in subgroups %}
-            <div class="col-12 col-md-6 col-lg-4">
-                {% include "subgroups/includes/subgroup_card.html" %}
-            </div>
-        {% empty %}
-            <div class="col-12">
-                <div class="alert alert-info mb-0">
-                    Подгруппы ещё не сформированы.
-                </div>
-            </div>
-        {% endfor %}
-    </div>
+    <h1 class="page-title mb-3">Подгруппы</h1>
+    <section class="portal-panel">
+        <p class="text-muted mb-3">Всего подгрупп: {{ subgroups|length }}</p>
+        <ul class="portal-records">
+            {% for subgroup in subgroups %}
+                <li>{% include "subgroups/includes/subgroup_card.html" %}</li>
+            {% empty %}
+                <li class="text-muted py-2">Подгруппы ещё не сформированы.</li>
+            {% endfor %}
+        </ul>
+    </section>
 {% endblock %}

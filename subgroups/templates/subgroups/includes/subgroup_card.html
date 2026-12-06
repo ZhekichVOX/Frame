@@ -1,12 +1,11 @@
-<article class="card subgroup-card">
-    <div class="card-body d-flex flex-column">
-        <h2 class="h5 card-title">
+<article class="portal-record">
+    <span class="record-icon subgroup-icon" aria-hidden="true">{{ subgroup.number }}</span>
+    <div>
+        <h2 class="record-title">
             <a href="{% url 'subgroups:detail' subgroup.id %}">
                 {{ subgroup.group.name }}, подгруппа {{ subgroup.number }} ({{ subgroup.size }} студ.)
             </a>
         </h2>
-        <p class="card-text text-muted mb-0">
-            Студентов: {{ subgroup.size }}
-        </p>
+        <p class="record-meta">{{ subgroup.group.course_title }}</p>
     </div>
 </article>

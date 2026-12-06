@@ -1,56 +1,45 @@
 {% extends "base.html" %}
 
-{% block title %}
-    Главная – Подгруппы
-{% endblock %}
+{% block title %}Главная — Подгруппы{% endblock %}
 
 {% block content %}
-    <section class="hero mb-4">
-        <h1 class="display-5 fw-bold">Формирование учебных подгрупп</h1>
-        <p class="hero-meta mb-0">
-            Учебный год {{ academic_year }} · сегодня {{ today|date:"d.m.Y" }}
-        </p>
+    <section class="hero">
+        <h1>Формирование учебных подгрупп</h1>
+        <p class="hero-meta mb-0">Учебный год {{ academic_year }} · сегодня {{ today|date:"d.m.Y" }}</p>
     </section>
 
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-md-4">
-            <a class="stat-tile" href="{% url 'groups:list' %}">
-                <span class="stat-value">{{ groups_count }}</span>
-                <span class="stat-label">групп</span>
-            </a>
-        </div>
-        <div class="col-12 col-md-4">
-            <a class="stat-tile" href="{% url 'students:list' %}">
-                <span class="stat-value">{{ students_count }}</span>
-                <span class="stat-label">студентов</span>
-            </a>
-        </div>
-        <div class="col-12 col-md-4">
-            <a class="stat-tile" href="{% url 'subgroups:list' %}">
-                <span class="stat-value">{{ subgroups_count }}</span>
-                <span class="stat-label">подгрупп</span>
-            </a>
-        </div>
+    <div class="dashboard-summary">
+        <a class="stat-tile" href="{% url 'groups:list' %}">
+            <span class="stat-value">{{ groups_count }}</span><span class="stat-label">Группы</span>
+        </a>
+        <a class="stat-tile" href="{% url 'students:list' %}">
+            <span class="stat-value">{{ students_count }}</span><span class="stat-label">Студенты</span>
+        </a>
+        <a class="stat-tile" href="{% url 'subgroups:list' %}">
+            <span class="stat-value">{{ subgroups_count }}</span><span class="stat-label">Подгруппы</span>
+        </a>
     </div>
 
-    {% if courses %}
-        <h2 class="h4">Статистика по курсам</h2>
-        <ul>
-        {% for course in courses %}
-            <li>{{ course.course }} курс: {{ course.groups }} групп, {{ course.students }} студентов</li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-    {% if sizes %}
-        <h2 class="h4">Размеры сформированных подгрупп</h2>
-        <ul>
-        {% for row in sizes %}<li>{{ row.name }}: от {{ row.smallest }} до {{ row.largest }} студентов</li>{% endfor %}
-        </ul>
-    {% endif %}
-    <p>Основные разделы:</p>
-    <a href="{% url 'groups:list' %}" class="btn btn-primary me-2">Группы</a>
-    <a href="{% url 'students:list' %}" class="btn btn-secondary me-2">
-        Студенты
-    </a>
-    <a href="{% url 'subgroups:list' %}" class="btn btn-success">Подгруппы</a>
+    <div class="dashboard-sections">
+        {% if courses %}
+            <section class="portal-panel">
+                <h2>Статистика по курсам</h2>
+                <ul class="portal-summary-list">
+                {% for course in courses %}
+                    <li>{{ course.course }} курс: {{ course.groups }} групп, {{ course.students }} студентов</li>
+                {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+        {% if sizes %}
+            <section class="portal-panel">
+                <h2>Размеры подгрупп</h2>
+                <ul class="portal-summary-list">
+                {% for row in sizes %}
+                    <li>{{ row.name }}: от {{ row.smallest }} до {{ row.largest }} студентов</li>
+                {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
 {% endblock %}
