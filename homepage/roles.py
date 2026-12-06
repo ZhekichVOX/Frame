@@ -1,6 +1,7 @@
 from urllib.parse import urlencode, urlsplit
 
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth import logout
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
@@ -57,7 +58,10 @@ def switch_role(request):
     role = request.POST.get("role")
     if role == "teacher" and not request.user.is_staff:
         return redirect(f"{reverse('teacher_login')}?{urlencode({'next': destination})}")
-    request.session["frame_role"] = "teacher" if role == "teacher" else "student"
+    if role == "teacher":
+        request.session["frame_role"] = "teacher"
+    elif request.user.is_staff:
+        logout(request)
     if role != "teacher":
         try:
             target = resolve(urlsplit(destination).path)

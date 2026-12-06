@@ -29,7 +29,10 @@ def test_teacher_can_add_student_and_change_assignment(client):
     assert client.post(path, {"action": "assign", "student": student.pk, "subgroup": ""}).url == path
     assert not Membership.objects.filter(student=student).exists()
     client.post("/mode/", {"role": "student", "next": "/groups/1/"})
-    assert "Изменить состав" not in client.get("/groups/1/").content.decode()
+    student_page = client.get("/groups/1/")
+    assert "Изменить состав" not in student_page.content.decode()
+    assert "Выйти" not in student_page.content.decode()
+    assert not student_page.wsgi_request.user.is_authenticated
     assert client.get(path).status_code == 403
 
 

@@ -33,7 +33,7 @@
                         aria-pressed="{% if teacher_mode or on_teacher_login %}true{% else %}false{% endif %}"
                         {% if on_teacher_login %}disabled{% elif not request.user.is_staff %}title="Войти как преподаватель"{% endif %}>Преподаватель</button>
             </form>
-            {% if request.user.is_authenticated %}
+            {% if teacher_mode %}
                 <form method="post" action="{% url 'teacher_logout' %}">
                     {% csrf_token %}
                     <button class="header-logout" type="submit">Выйти</button>
