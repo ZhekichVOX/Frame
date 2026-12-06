@@ -89,7 +89,7 @@ a:hover { color: var(--brand-dark); }
     .record-status { grid-column: 2; text-align: left; }
 }
 
-.role-switch { display: inline-grid; grid-template-columns: minmax(0, 5rem) minmax(0, 8rem); margin-inline-start: auto; padding: .18rem; gap: .12rem; border: 1px solid #7694b7; border-radius: .55rem; }
+.role-switch { display: inline-grid; grid-template-columns: minmax(0, 5rem) minmax(0, 8rem); padding: .18rem; gap: .12rem; border: 1px solid #7694b7; border-radius: .55rem; }
 .role-switch button { background: transparent; padding: .35rem .65rem; border: 0; border-radius: .35rem; color: #e4eef9; font: inherit; font-size: .85rem; white-space: nowrap; }
 .role-switch button[aria-pressed="true"] { background: #fff; color: #193d68; font-weight: 650; }
 .role-switch button[aria-pressed="false"]:hover { background: #254c77; color: #fff; }
@@ -109,3 +109,7 @@ a:hover { color: var(--brand-dark); }
 .membership-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; padding: .65rem 0; }
 .membership-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .membership-controls select { min-height: 2rem; max-width: 100%; padding: .25rem .4rem; border: 1px solid #acbacb; border-radius: .4rem; color: var(--ink); background: var(--surface); }
+
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-inline-start: auto; }
+.header-logout { color: #e4eef9; background: transparent; padding: .35rem .6rem; border: 1px solid #7694b7; border-radius: .45rem; font: inherit; font-size: .85rem; }
+.header-logout:hover { color: #fff; background: #254c77; }

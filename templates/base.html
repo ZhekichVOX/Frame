@@ -24,6 +24,7 @@
                 Подгруппы
             </a>
             {% include "includes/navigation.html" %}
+            <div class="header-actions">
             <form method="post" action="{% url 'switch_role' %}" class="role-switch" aria-label="Режим просмотра">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ role_destination }}">
@@ -32,6 +33,13 @@
                         aria-pressed="{% if teacher_mode or on_teacher_login %}true{% else %}false{% endif %}"
                         {% if on_teacher_login %}disabled{% elif not request.user.is_staff %}title="Войти как преподаватель"{% endif %}>Преподаватель</button>
             </form>
+            {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'teacher_logout' %}">
+                    {% csrf_token %}
+                    <button class="header-logout" type="submit">Выйти</button>
+                </form>
+            {% endif %}
+            </div>
         </div>
     </header>
 

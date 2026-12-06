@@ -59,3 +59,15 @@ def test_composition_shows_current_assignment_next_to_student(client):
     html = client.get("/groups/1/composition/").content.decode()
     assert 'aria-label="Подгруппа: Студент 01"' in html
     assert 'value="1" selected>Подгруппа 1' in html
+
+def test_teacher_logout_ends_session_and_restores_student_view(client):
+    teacher = get_user_model().objects.create_superuser("teacher-logout", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
+    html = client.get("/groups/1/").content.decode()
+    assert "Выйти" in html and "Изменить состав" in html
+    assert client.get("/teacher/logout/").status_code == 405
+    response = client.post("/teacher/logout/", follow=True)
+    assert response.redirect_chain == [("/", 302)]
+    assert "Выйти" not in response.content.decode()
+    assert client.get("/groups/1/composition/").status_code == 403
