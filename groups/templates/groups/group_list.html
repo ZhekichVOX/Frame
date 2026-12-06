@@ -8,6 +8,18 @@
     <h1 class="page-title">Группы</h1>
     <p class="text-muted">Всего групп: {{ items|length }}</p>
 
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <label>Группа <input name="q" value="{{ request.GET.q }}" maxlength="100"></label>
+        <label>Курс <input type="number" name="course" min="1" max="6" value="{{ request.GET.course }}"></label>
+        <label><input type="checkbox" name="with_students" value="1" {% if request.GET.with_students == '1' %}checked{% endif %}> Есть студенты</label>
+        <label>Сортировка
+            <select name="sort">
+                <option value="course">По курсу и названию</option>
+                <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>По названию</option>
+            </select>
+        </label>
+        <button class="btn btn-primary btn-sm">Применить</button>
+    </form>
     <div class="row g-3">
         {% for item in items %}
             <div class="col-12 col-md-6 col-lg-4">

@@ -2,7 +2,7 @@
     <div class="card-body d-flex flex-column">
         <h2 class="h5 card-title">
             <a href="{% url 'subgroups:detail' subgroup.id %}">
-                {{ subgroup }}
+                {{ subgroup.group.name }}, подгруппа {{ subgroup.number }} ({{ subgroup.size }} студ.)
             </a>
         </h2>
         <p class="card-text text-muted mb-0">

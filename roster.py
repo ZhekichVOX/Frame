@@ -1,64 +1,99 @@
-"""Data functions used by the pages. PR7 implementation calls sqlite3."""
-from types import SimpleNamespace
+"""QuerySets used by Frame's catalogues, detail pages and dashboard."""
+from django.db.models import Count, Exists, Func, OuterRef, Prefetch, Q
 
-import roster_sql as sql
-from models import Group, Student
+from groups.models import Group
+from students.models import Student
+from subgroups.models import Subgroup
 
 
-def group_items(course=None, query="", minimum=0):
+class CaseFold(Func):
+    function = "FRAME_FOLD"
+
+
+def group_items(course=None, query="", minimum=0, sort="course"):
+    groups = Group.objects.annotate(
+        students_count=Count("students"),
+        is_split=Exists(Subgroup.objects.filter(group_id=OuterRef("pk"))),
+    )
+    if course is not None:
+        groups = groups.filter(course=course)
+    if query:
+        groups = groups.annotate(search_name=CaseFold("name")).filter(search_name__contains=query.casefold())
+    if minimum:
+        groups = groups.filter(students_count__gte=minimum)
+    if sort == "name":
+        groups = groups.order_by("name", "id")
+    else:
+        groups = groups.order_by("course", "name", "id")
     return [
-        {"group": Group.from_data(row), "students_count": row["students_count"],
-         "is_split": row["subgroup_count"] > 0}
-        for row in sql.group_data(course, query, minimum)
+        {"group": group, "students_count": group.students_count, "is_split": group.is_split}
+        for group in groups
     ]
 
 
 def group_detail(pk):
-    group = sql.group_detail(pk)
+    group = Group.objects.filter(pk=pk).first()
     if group is None:
         return dict(group=None, students=[], subgroups=[], is_split=False)
-    subgroups = subgroup_items(group_id=pk)
-    students = [item["student"] for item in student_items(group_id=pk)]
+    subgroups = list(subgroup_items(group_id=pk))
+    students = group.students.order_by("name", "id")
     return dict(group=group, students=students, subgroups=subgroups, is_split=bool(subgroups))
 
 
-def related_group(row):
-    return Group(row["group_id"], row["group_name"], row["course"])
+def students_query(group_id=None, query="", subgroup_status="", sort="group"):
+    students = Student.objects.select_related("group", "membership__subgroup")
+    if group_id is not None:
+        students = students.filter(group_id=group_id)
+    if query:
+        students = students.annotate(
+            search_name=CaseFold("name"), search_group=CaseFold("group__name"),
+        ).filter(Q(search_name__contains=query.casefold()) | Q(search_group__contains=query.casefold()))
+    if subgroup_status == "assigned":
+        students = students.exclude(membership__isnull=True)
+    elif subgroup_status == "unassigned":
+        students = students.filter(membership__isnull=True)
+    if sort == "name":
+        return students.order_by("name", "id")
+    return students.order_by("group__course", "group__name", "name", "id")
 
 
-def student_items(group_id=None, query="", student_id=None):
-    result = []
-    for row in sql.student_data(group_id, query, student_id):
-        group = related_group(row)
-        subgroup = (
-            SimpleNamespace(id=row["subgroup_id"], group=group, number=row["number"])
-            if row["subgroup_id"] is not None else None
-        )
-        result.append(dict(student=Student(row["id"], row["name"], group), subgroup=subgroup))
-    return result
+def student_item(student):
+    membership = getattr(student, "membership", None)
+    return dict(student=student, subgroup=membership.subgroup if membership else None)
 
 
-def subgroup_items(group_id=None, subgroup_id=None):
-    return [
-        SimpleNamespace(id=row["id"], number=row["number"], group=related_group(row), size=row["size"])
-        for row in sql.subgroup_data(group_id, subgroup_id)
-    ]
+def student_detail(pk):
+    student = students_query().filter(pk=pk).first()
+    return student_item(student) if student is not None else None
+
+
+def subgroup_items(group_id=None):
+    subgroups = Subgroup.objects.select_related("group").annotate(member_count=Count("members"))
+    if group_id is not None:
+        subgroups = subgroups.filter(group_id=group_id)
+    return subgroups.order_by("group__name", "number", "id")
 
 
 def subgroup_detail(pk):
-    items = subgroup_items(subgroup_id=pk)
-    if not items:
-        return None
-    item = items[0]
-    item.students = [Student(row["id"], row["name"], item.group) for row in sql.members(pk)]
-    return item
+    return subgroup_items().prefetch_related(
+        Prefetch("members", queryset=Student.objects.order_by("name", "id"))
+    ).filter(pk=pk).first()
 
 
 def dashboard():
-    counts = sql.totals()
+    counts = Group.objects.aggregate(
+        groups_count=Count("pk", distinct=True),
+        students_count=Count("students", distinct=True),
+        subgroups_count=Count("subgroups", distinct=True),
+    )
+    courses = Group.objects.values("course").annotate(groups=Count("pk", distinct=True),
+                                                       students=Count("students")).order_by("course")
+    sizes = {}
+    for subgroup in subgroup_items():
+        sizes.setdefault(subgroup.group.name, []).append(subgroup.member_count)
     return dict(
-        groups_count=counts["groups"], students_count=counts["students"], subgroups_count=counts["subgroups"],
-        courses=[dict(row) for row in sql.by_course()],
-        sizes=[dict(row) for row in sql.subgroup_sizes()],
+        **counts,
+        courses=courses,
+        sizes=[dict(name=name, smallest=min(values), largest=max(values)) for name, values in sizes.items()],
     )
 

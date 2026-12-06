@@ -12,7 +12,9 @@ import homepage.views
 import students.views
 import subgroups.views
 from models import Group, Student
-from storage import save_groups, save_students, save_subgroups
+from groups.models import Group as DbGroup
+from students.models import Student as DbStudent
+from subgroups.models import Subgroup as DbSubgroup
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
@@ -111,9 +113,9 @@ def test_each_page_uses_its_template(client, url, template):
 
 def test_index_context_and_filters(client):
     response, html = get(client, "/")
-    assert len(response.context["groups"]) == 2
-    assert len(response.context["students"]) == 5
-    assert len(response.context["subgroups"]) == 2
+    assert response.context["groups_count"] == 2
+    assert response.context["students_count"] == 5
+    assert response.context["subgroups_count"] == 2
     assert "Формирование учебных подгрупп" in html
     assert re.search(
         r"Учебный год \d{4}/\d{4} · сегодня \d\d\.\d\d\.\d{4}", html
@@ -173,7 +175,10 @@ def test_student_list_is_grouped_and_numbered_sequentially(
         Student(6, "Яковлев Г.Б.", other_group),
         Student(7, "Андреев О.К.", other_group),
     ]
-    save_students(web_data["files"]["STUDENTS_FILE"], students)
+    DbStudent.objects.bulk_create(
+        DbStudent(id=student.id, name=student.name, group_id=student.group.id)
+        for student in students[5:]
+    )
     response, html = get(client, "/students/")
     items = response.context["items"]
     # сначала группа 2 курса (ИКБО), затем 3 курса (ИВБО); внутри - по ФИО
@@ -196,10 +201,9 @@ def test_subgroup_pages(client):
 
 
 def test_empty_collections_show_hints(client, web_data):
-    files = web_data["files"]
-    save_subgroups(files["SUBGROUPS_FILE"], [])
-    save_students(files["STUDENTS_FILE"], [])
-    save_groups(files["GROUPS_FILE"], [])
+    DbSubgroup.objects.all().delete()
+    DbStudent.objects.all().delete()
+    DbGroup.objects.all().delete()
     for url, hint in [
         ("/groups/", "Групп пока нет."),
         ("/students/", "Студентов пока нет."),
@@ -242,8 +246,7 @@ def test_custom_404_handler_uses_template(client):
 
 def test_user_data_is_autoescaped(client, web_data, other_group):
     evil = Group(3, "<b>XSS</b>", 1)
-    groups_list = [web_data["group"], other_group, evil]
-    save_groups(web_data["files"]["GROUPS_FILE"], groups_list)
+    DbGroup.objects.create(id=evil.id, name=evil.name, course=evil.course)
     for url in ("/groups/", "/groups/3/"):
         _, html = get(client, url)
         assert "<b>XSS</b>" not in html

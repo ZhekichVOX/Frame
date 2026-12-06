@@ -3,7 +3,8 @@ import os
 import django
 import pytest
 from django.test import Client
-from django.test.utils import setup_test_environment
+from django.core.management import call_command
+from django.test.utils import setup_databases, setup_test_environment, teardown_databases
 
 from models import Group, Student
 from models.subgroups import create_subgroups
@@ -60,6 +61,24 @@ def web_data(tmp_path, monkeypatch, group, other_group, make_students):
     return {"files": files, "group": group, "students": students}
 
 
+@pytest.fixture(scope="session")
+def web_database():
+    config = setup_databases(verbosity=0, interactive=False)
+    yield
+    teardown_databases(config, verbosity=0)
+
+
 @pytest.fixture
-def client(web_data):
+def client(web_data, tmp_path, web_database):
+    from groups.models import Group as DbGroup
+    from roster_sql import import_json
+    from students.models import Student as DbStudent
+    from subgroups.models import Subgroup as DbSubgroup
+
+    DbSubgroup.objects.all().delete()
+    DbStudent.objects.all().delete()
+    DbGroup.objects.all().delete()
+    database = tmp_path / "source.sqlite3"
+    import_json(tmp_path, database)
+    call_command("import_pr7", database, verbosity=0)
     return Client()

@@ -1,4 +1,21 @@
-"""Django-модели приложения students (будут созданы на ПР7).
+from django.core.exceptions import ValidationError
+from django.db import models
 
-Классы предметной области ПР3 лежат в пакете models/ в корне проекта.
-"""
+
+class Student(models.Model):
+    name = models.CharField(max_length=160)
+    group = models.ForeignKey("groups.Group", on_delete=models.PROTECT, related_name="students")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "name"], name="student_name_per_group"),
+        ]
+
+    def clean(self):
+        super().clean()
+        membership = getattr(self, "membership", None) if self.pk else None
+        if membership and membership.subgroup.group_id != self.group_id:
+            raise ValidationError({"group": "Сначала удалите студента из прежней подгруппы."})
+
+    def __str__(self):
+        return self.name
