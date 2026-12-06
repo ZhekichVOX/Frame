@@ -18,9 +18,17 @@ COMPOSITION_PERMISSIONS = (
 
 def role_context(request):
     teacher = request.user.is_staff and request.session.get("frame_role") == "teacher"
+    on_teacher_login = (
+        request.resolver_match is not None
+        and request.resolver_match.view_name == "teacher_login"
+    )
     return {
         "teacher_mode": teacher,
         "can_edit_composition": teacher and request.user.has_perms(COMPOSITION_PERMISSIONS),
+        "on_teacher_login": on_teacher_login,
+        "role_destination": return_to(
+            request, request.GET.get("next", "") if on_teacher_login else request.get_full_path(),
+        ),
     }
 
 
@@ -28,8 +36,14 @@ def return_to(request, value):
     if value.startswith("/") and url_has_allowed_host_and_scheme(
         value, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
     ):
-        return value
-    return reverse("homepage:index")
+        try:
+            target = resolve(urlsplit(value).path)
+        except Resolver404:
+            pass
+        else:
+            if target.namespace in {"homepage", "groups", "students", "subgroups"}:
+                return value
+    return reverse("groups:list")
 
 
 @require_POST
@@ -59,5 +73,5 @@ class TeacherLoginView(LoginView):
         self.request.session["frame_role"] = "teacher"
         return response
 
-    def get_default_redirect_url(self):
-        return reverse("homepage:index")
+    def get_redirect_url(self):
+        return return_to(self.request, super().get_redirect_url())

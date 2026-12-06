@@ -3,6 +3,7 @@
 {% block content %}
     <h1 class="page-title">Вход преподавателя</h1>
     <section class="portal-panel role-login">
+        <p>Войдите под учётной записью преподавателя, чтобы добавлять студентов и менять подгруппы.</p>
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}

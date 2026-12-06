@@ -57,5 +57,8 @@ def composition(request, group_id):
         messages.success(request, "Назначение подгруппы сохранено.")
         return redirect("groups:composition", group_id=group.pk)
     return render(request, "groups/composition.html", {
-        "group": group, "add_form": add_form, "assignment_form": assignment_form,
+        "group": group, "add_form": add_form,
+        "assignment_errors": assignment_form.errors,
+        "students": roster.students_query(group_id=group.pk, sort="name"),
+        "subgroups": group.subgroups.order_by("number"),
     })

@@ -38,3 +38,23 @@ def test_staff_without_permissions_cannot_edit(client):
     client.force_login(user)
     client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
     assert client.get("/groups/1/composition/").status_code == 403
+
+def test_teacher_login_does_not_redirect_back_to_login(client):
+    nested = "/teacher/login/?next=/teacher/login/?next=/groups/"
+    response = client.get(nested)
+    html = response.content.decode()
+    assert "К просмотру" in html
+    assert "Войти как преподаватель" not in html
+    response = client.post("/mode/", {"role": "teacher", "next": nested})
+    assert response.url == "/teacher/login/?next=%2Fgroups%2F"
+    response = client.post("/mode/", {"role": "student", "next": nested})
+    assert response.url == "/groups/"
+
+
+def test_composition_shows_current_assignment_next_to_student(client):
+    teacher = get_user_model().objects.create_superuser("teacher-list", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
+    html = client.get("/groups/1/composition/").content.decode()
+    assert 'aria-label="Подгруппа: Студент 01"' in html
+    assert 'value="1" selected>Подгруппа 1' in html
