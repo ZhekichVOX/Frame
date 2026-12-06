@@ -19,7 +19,7 @@ class AssignmentForm(forms.Form):
 
     def __init__(self, group, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["student"].queryset = group.students.order_by("name", "id")
+        self.fields["student"].queryset = group.students.filter(expelled_at__isnull=True).order_by("name", "id")
         self.fields["subgroup"].queryset = group.subgroups.select_related("group").order_by("number")
 
 class GroupForm(forms.ModelForm):

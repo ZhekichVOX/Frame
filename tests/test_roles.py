@@ -103,3 +103,27 @@ def test_teacher_manages_groups_without_leaving_frame(client):
     assert client.get(detail).status_code == 200
     assert client.post(detail + "delete/").url == "/groups/"
     assert client.get(detail).status_code == 404
+
+def test_teacher_can_expel_then_delete_student(client):
+    assert client.post("/students/1/expel/").status_code == 403
+    assert client.post("/students/1/delete/").status_code == 403
+    teacher = get_user_model().objects.create_superuser("teacher-enrollment", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher", "next": "/students/"})
+    assert "Отчислить" in client.get("/students/").content.decode()
+    assert client.get("/students/1/expel/").status_code == 200
+    assert Student.objects.get(pk=1).expelled_at is None
+    assert client.post("/students/1/expel/").url == "/students/1/"
+    assert Student.objects.get(pk=1).expelled_at is not None
+    assert not Membership.objects.filter(student_id=1).exists()
+    assert 'Студент 01' not in client.get("/groups/1/").content.decode()
+    assert 'Студент 01' not in client.get("/students/").content.decode()
+    assert 'Студент 01' in client.get("/students/?enrollment=expelled").content.decode()
+    client.post("/mode/", {"role": "student", "next": "/students/"})
+    assert client.get("/students/1/").status_code == 404
+    assert 'Студент 01' not in client.get("/students/?enrollment=expelled").content.decode()
+    client.post("/mode/", {"role": "teacher", "next": "/students/"})
+    assert client.get("/students/1/delete/").status_code == 200
+    assert Student.objects.filter(pk=1).exists()
+    assert client.post("/students/1/delete/").url == "/students/"
+    assert not Student.objects.filter(pk=1).exists()

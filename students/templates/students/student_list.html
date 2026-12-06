@@ -6,6 +6,9 @@
 
 {% block content %}
     <h1 class="page-title">Студенты</h1>
+    {% if messages %}
+        {% for message in messages %}<p role="status" class="alert alert-success">{{ message }}</p>{% endfor %}
+    {% endif %}
     <section class="portal-panel">
     <p class="text-muted">Всего студентов: {{ total }}</p>
 
@@ -19,6 +22,14 @@
                 <option value="unassigned" {% if request.GET.status == 'unassigned' %}selected{% endif %}>Не назначена</option>
             </select>
         </label>
+        {% if teacher_mode %}
+            <label>Состав
+                <select name="enrollment">
+                    <option value="active">Действующие</option>
+                    <option value="expelled" {% if enrollment == 'expelled' %}selected{% endif %}>Отчисленные</option>
+                </select>
+            </label>
+        {% endif %}
         <label>Сортировка
             <select name="sort">
                 <option value="group">По группе и имени</option>
@@ -35,6 +46,7 @@
                     <th>ФИО</th>
                     <th>Группа</th>
                     <th>Подгруппа</th>
+                    {% if teacher_mode %}<th>Действия</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -42,7 +54,7 @@
                     {% include "students/includes/student_row.html" with number=forloop.counter|add:number_offset student=item.student subgroup=item.subgroup %}
                 {% empty %}
                     <tr>
-                        <td colspan="4">Студентов пока нет.</td>
+                        <td colspan="{% if teacher_mode %}5{% else %}4{% endif %}">Студентов пока нет.</td>
                     </tr>
                 {% endfor %}
             </tbody>

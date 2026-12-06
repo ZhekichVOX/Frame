@@ -19,4 +19,7 @@
             <span class="text-muted">—</span>
         {% endif %}
     </td>
+    {% if teacher_mode %}
+        <td>{% include "students/includes/actions.html" %}</td>
+    {% endif %}
 </tr>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if action == 'expel' %}Отчислить студента{% else %}Удалить студента{% endif %} — Подгруппы{% endblock %}
+{% block content %}
+    <h1 class="page-title mb-3">{% if action == 'expel' %}Отчислить студента?{% else %}Удалить студента?{% endif %}</h1>
+    <section class="portal-panel group-editor">
+        <p><strong>{{ student.name }}</strong> · {{ student.group.name }}</p>
+        {% if action == 'expel' %}
+            <p>Студент исчезнет из действующего состава и подгруппы. Запись останется в списке отчисленных.</p>
+        {% else %}
+            <p>Запись студента и его назначение в подгруппу будут удалены.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="page-heading">
+                <button class="btn btn-danger" type="submit">{% if action == 'expel' %}Отчислить{% else %}Удалить{% endif %}</button>
+                <a class="btn btn-outline-secondary" href="{% url 'students:detail' student.id %}">Отмена</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
