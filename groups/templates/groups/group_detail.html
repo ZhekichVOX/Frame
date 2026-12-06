@@ -13,6 +13,12 @@
         <div class="card mb-4">
             <div class="card-body">
                 <h1 class="card-title page-title">{{ group.name }}</h1>
+                {% if can_edit_composition %}
+                    <a class="btn btn-primary mb-3" href="{% url 'groups:composition' group.id %}">Изменить состав</a>
+                {% endif %}
+                {% if teacher_mode and perms.groups.change_group %}
+                    <a class="btn btn-outline-secondary mb-3" href="{% url 'admin:groups_group_change' group.id %}">Редактировать группу</a>
+                {% endif %}
 
                 <p class="card-text">
                     <strong>ID:</strong> {{ group.id }}

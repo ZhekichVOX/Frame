@@ -88,3 +88,17 @@ a:hover { color: var(--brand-dark); }
     .portal-record { grid-template-columns: auto minmax(0, 1fr); }
     .record-status { grid-column: 2; text-align: left; }
 }
+
+.role-switch { display: flex; margin-inline-start: auto; padding: .18rem; gap: .12rem; border: 1px solid #7694b7; border-radius: .55rem; }
+.role-switch button { background: transparent; padding: .35rem .65rem; border: 0; border-radius: .35rem; color: #e4eef9; font: inherit; font-size: .85rem; }
+.role-switch button[aria-pressed="true"] { background: #e8f2ff; color: #193d68; font-weight: 650; }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+.role-login { max-width: 29rem; }
+.role-login label, .composition-form label { display: block; margin-bottom: .28rem; }
+.role-login input:not([type="hidden"]), .composition-form input:not([type="hidden"]), .composition-form select {
+    width: 100%; padding: .45rem .6rem; border: 1px solid #acbacb; border-radius: .4rem; color: var(--ink);
+}
+@media (max-width: 576px) {
+    .site-header .site-nav { order: 2; }
+    .role-switch button { padding-inline: .35rem; font-size: .75rem; }
+}

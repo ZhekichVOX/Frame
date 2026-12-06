@@ -1,0 +1,63 @@
+from urllib.parse import urlencode, urlsplit
+
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.views import LoginView
+from django.shortcuts import redirect
+from django.urls import Resolver404, resolve, reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+
+COMPOSITION_PERMISSIONS = (
+    "students.add_student",
+    "subgroups.add_membership",
+    "subgroups.change_membership",
+    "subgroups.delete_membership",
+)
+
+
+def role_context(request):
+    teacher = request.user.is_staff and request.session.get("frame_role") == "teacher"
+    return {
+        "teacher_mode": teacher,
+        "can_edit_composition": teacher and request.user.has_perms(COMPOSITION_PERMISSIONS),
+    }
+
+
+def return_to(request, value):
+    if value.startswith("/") and url_has_allowed_host_and_scheme(
+        value, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+    ):
+        return value
+    return reverse("homepage:index")
+
+
+@require_POST
+def switch_role(request):
+    destination = return_to(request, request.POST.get("next", ""))
+    role = request.POST.get("role")
+    if role == "teacher" and not request.user.is_staff:
+        return redirect(f"{reverse('teacher_login')}?{urlencode({'next': destination})}")
+    request.session["frame_role"] = "teacher" if role == "teacher" else "student"
+    if role != "teacher":
+        try:
+            target = resolve(urlsplit(destination).path)
+        except Resolver404:
+            pass
+        else:
+            if target.view_name == "groups:composition":
+                destination = reverse("groups:detail", kwargs=target.kwargs)
+    return redirect(destination)
+
+
+class TeacherLoginView(LoginView):
+    authentication_form = AdminAuthenticationForm
+    template_name = "homepage/teacher_login.html"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.request.session["frame_role"] = "teacher"
+        return response
+
+    def get_default_redirect_url(self):
+        return reverse("homepage:index")

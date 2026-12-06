@@ -1,0 +1,40 @@
+from django.contrib.auth import get_user_model
+
+from students.models import Student
+from subgroups.models import Membership, Subgroup
+
+
+def test_student_mode_cannot_open_or_post_composition(client):
+    path = "/groups/1/composition/"
+    assert client.get(path).status_code == 403
+    assert client.post(path, {"action": "add", "name": "Недоступно"}).status_code == 403
+    assert not Student.objects.filter(name="Недоступно").exists()
+    response = client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
+    assert response.url.startswith("/teacher/login/?next=")
+
+
+def test_teacher_can_add_student_and_change_assignment(client):
+    user = get_user_model().objects.create_superuser("teacher", password="test-password-only")
+    response = client.post("/teacher/login/", {
+        "username": user.username, "password": "test-password-only", "next": "/groups/1/",
+    })
+    assert response.url == "/groups/1/"
+    assert "Изменить состав" in client.get(response.url).content.decode()
+    path = "/groups/1/composition/"
+    assert client.post(path, {"action": "add", "name": "Новый студент"}).url == path
+    student = Student.objects.get(name="Новый студент")
+    subgroup = Subgroup.objects.filter(group_id=1).first()
+    assert client.post(path, {"action": "assign", "student": student.pk, "subgroup": subgroup.pk}).url == path
+    assert Membership.objects.get(student=student).subgroup == subgroup
+    assert client.post(path, {"action": "assign", "student": student.pk, "subgroup": ""}).url == path
+    assert not Membership.objects.filter(student=student).exists()
+    client.post("/mode/", {"role": "student", "next": "/groups/1/"})
+    assert "Изменить состав" not in client.get("/groups/1/").content.decode()
+    assert client.get(path).status_code == 403
+
+
+def test_staff_without_permissions_cannot_edit(client):
+    user = get_user_model().objects.create_user("observer", is_staff=True)
+    client.force_login(user)
+    client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
+    assert client.get("/groups/1/composition/").status_code == 403

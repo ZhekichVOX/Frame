@@ -3,7 +3,12 @@
 {% block title %}Группы — Подгруппы{% endblock %}
 
 {% block content %}
-    <h1 class="page-title mb-3">Группы</h1>
+    <div class="page-heading">
+        <h1 class="page-title mb-3">Группы</h1>
+        {% if teacher_mode and perms.groups.add_group %}
+            <a class="btn btn-primary mb-3" href="{% url 'admin:groups_group_add' %}">Добавить группу</a>
+        {% endif %}
+    </div>
     <section class="portal-panel">
         <p class="text-muted mb-3">Всего групп: {{ items|length }}</p>
         <form method="get" class="portal-filters mb-3">

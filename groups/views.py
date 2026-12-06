@@ -1,6 +1,16 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 import roster
+from homepage.roles import role_context
+from students.models import Student
+from subgroups.models import Membership
+
+from .forms import AddStudentForm, AssignmentForm
+from .models import Group
 
 
 def groups(request):
@@ -18,3 +28,34 @@ def group_detail(request, group_id):
     return render(request, "groups/group_detail.html", context,
                   status=200 if context["group"] is not None else 404)
 
+
+@require_http_methods(["GET", "POST"])
+def composition(request, group_id):
+    if not role_context(request)["can_edit_composition"]:
+        raise PermissionDenied
+    group = get_object_or_404(Group, pk=group_id)
+    action = request.POST.get("action")
+    add_form = AddStudentForm(request.POST if action == "add" else None)
+    assignment_form = AssignmentForm(group, request.POST if action == "assign" else None)
+    if action == "add" and add_form.is_valid():
+        try:
+            with transaction.atomic():
+                Student.objects.create(group=group, name=add_form.cleaned_data["name"])
+        except IntegrityError:
+            add_form.add_error("name", "Студент с таким именем уже есть в группе.")
+        else:
+            messages.success(request, "Студент добавлен в группу.")
+            return redirect("groups:composition", group_id=group.pk)
+    if action == "assign" and assignment_form.is_valid():
+        student = assignment_form.cleaned_data["student"]
+        subgroup = assignment_form.cleaned_data["subgroup"]
+        with transaction.atomic():
+            if subgroup is None:
+                Membership.objects.filter(student=student).delete()
+            else:
+                Membership.objects.update_or_create(student=student, defaults={"subgroup": subgroup})
+        messages.success(request, "Назначение подгруппы сохранено.")
+        return redirect("groups:composition", group_id=group.pk)
+    return render(request, "groups/composition.html", {
+        "group": group, "add_form": add_form, "assignment_form": assignment_form,
+    })

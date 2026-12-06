@@ -24,6 +24,12 @@
                 Подгруппы
             </a>
             {% include "includes/navigation.html" %}
+            <form method="post" action="{% url 'switch_role' %}" class="role-switch" aria-label="Режим просмотра">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" name="role" value="student" aria-pressed="{% if teacher_mode %}false{% else %}true{% endif %}">Студент</button>
+                <button type="submit" name="role" value="teacher" aria-pressed="{% if teacher_mode %}true{% else %}false{% endif %}">Преподаватель</button>
+            </form>
         </div>
     </header>
 
