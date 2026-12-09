@@ -140,3 +140,46 @@ def test_teacher_can_create_first_subgroup_and_assign_student(client):
     subgroup = Subgroup.objects.get(group_id=2, number=1)
     assert client.post(url, {"action": "assign", "student": student.pk, "subgroup": subgroup.pk}).url == url
     assert Membership.objects.get(student=student).subgroup == subgroup
+
+
+def test_profile_can_create_and_assign_first_subgroup(client):
+    teacher = get_user_model().objects.create_superuser("teacher-profile", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher"})
+    student = Student.objects.create(name="Новый студент", group_id=2)
+    url = f"/students/{student.pk}/assign/"
+    assert "Создать подгруппу" in client.get(url).content.decode()
+    assert client.post(url, {"action": "create"}).url == url
+    subgroup = Subgroup.objects.get(group_id=2)
+    assert client.post(url, {"subgroup": subgroup.pk}).url == f"/students/{student.pk}/"
+    assert Membership.objects.get(student=student).subgroup == subgroup
+
+
+def test_bulk_transfer_requires_confirmation_before_any_change(client):
+    teacher = get_user_model().objects.create_superuser("teacher-bulk", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher"})
+    unassigned = Student.objects.create(name="Без подгруппы", group_id=1)
+    url = "/subgroups/2/edit/"
+    html = client.get(url).content.decode()
+    assert "Студент 01" in html and "Подгруппа 1" in html
+    form = {"students": [1, unassigned.pk]}
+    response = client.post(url, form)
+    assert "Перезаписать студента" in response.content.decode()
+    assert Membership.objects.get(student_id=1).subgroup_id == 1
+    assert not Membership.objects.filter(student=unassigned).exists()
+    assert client.post(url, dict(form, confirmation=response.context["token"])).url == "/subgroups/2/"
+    assert Membership.objects.filter(student_id__in=form["students"], subgroup_id=2).count() == 2
+
+
+def test_direct_transfer_from_group_composition_requires_confirmation(client):
+    teacher = get_user_model().objects.create_superuser("teacher-transfer", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher"})
+    url = "/groups/1/composition/"
+    form = {"action": "assign", "student": 1, "subgroup": 2}
+    response = client.post(url, form)
+    assert "Перезаписать студента" in response.content.decode()
+    assert Membership.objects.get(student_id=1).subgroup_id == 1
+    assert client.post(url, dict(form, confirmation=response.context["token"])).url == url
+    assert Membership.objects.get(student_id=1).subgroup_id == 2

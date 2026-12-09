@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Max
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,7 +9,8 @@ from django.views.decorators.http import require_http_methods
 import roster
 from homepage.roles import role_context
 from students.models import Student
-from subgroups.models import Membership, Subgroup
+from subgroups.assignments import assign_students, create_subgroup
+from subgroups.models import Membership
 
 from .forms import AddStudentForm, AssignmentForm, GroupForm
 from .models import Group
@@ -41,14 +41,11 @@ def composition(request, group_id):
     if action == "add_subgroup":
         require_teacher_permission(request, "subgroups.add_subgroup")
         try:
-            with transaction.atomic():
-                locked = Group.objects.select_for_update().get(pk=group.pk)
-                last = locked.subgroups.aggregate(last=Max("number"))["last"] or 0
-                Subgroup.objects.create(group=locked, number=last + 1)
+            subgroup = create_subgroup(group)
         except IntegrityError:
             messages.error(request, "Подгруппу не удалось создать. Попробуйте ещё раз.")
         else:
-            messages.success(request, f"Создана подгруппа {last + 1}.")
+            messages.success(request, f"Создана подгруппа {subgroup.number}.")
         return redirect("groups:composition", group_id=group.pk)
     add_form = AddStudentForm(request.POST if action == "add" else None)
     assignment_form = AssignmentForm(group, request.POST if action == "assign" else None)
@@ -64,13 +61,24 @@ def composition(request, group_id):
     if action == "assign" and assignment_form.is_valid():
         student = assignment_form.cleaned_data["student"]
         subgroup = assignment_form.cleaned_data["subgroup"]
-        with transaction.atomic():
-            if subgroup is None:
-                Membership.objects.filter(student=student).delete()
+        if subgroup is None:
+            Membership.objects.filter(student=student).delete()
+        else:
+            try:
+                transfers, token = assign_students(
+                    subgroup, [student.pk], request.POST.get("confirmation", ""),
+                )
+            except (ValueError, IntegrityError):
+                assignment_form.add_error(None, "Назначение не сохранено. Проверьте состав группы.")
             else:
-                Membership.objects.update_or_create(student=student, defaults={"subgroup": subgroup})
-        messages.success(request, "Назначение подгруппы сохранено.")
-        return redirect("groups:composition", group_id=group.pk)
+                if transfers:
+                    return render(request, "groups/composition.html", {
+                        "group": group, "student": student, "transfers": transfers,
+                        "target": subgroup, "token": token, "from_composition": True,
+                    })
+        if not assignment_form.errors:
+            messages.success(request, "Назначение подгруппы сохранено.")
+            return redirect("groups:composition", group_id=group.pk)
     return render(request, "groups/composition.html", {
         "group": group, "add_form": add_form,
         "assignment_errors": assignment_form.errors,

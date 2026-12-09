@@ -1,0 +1,23 @@
+<section class="portal-panel mb-3">
+    <h2>{% if transfers|length == 1 %}Перезаписать студента в эту подгруппу?{% else %}Перезаписать студентов в эту подгруппу?{% endif %}</h2>
+    <ul>
+        {% for person, old in transfers %}
+            <li>{{ person.name }}: подгруппа {{ old.number }} → подгруппа {{ target.number }}</li>
+        {% endfor %}
+    </ul>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="confirmation" value="{{ token }}">
+        {% if from_composition %}
+            <input type="hidden" name="action" value="assign">
+            <input type="hidden" name="student" value="{{ student.pk }}">
+        {% endif %}
+        {% if student %}
+            <input type="hidden" name="subgroup" value="{{ target.pk }}">
+        {% else %}
+            {% for value in selected %}<input type="hidden" name="students" value="{{ value }}">{% endfor %}
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Подтвердить перевод</button>
+        <a class="btn btn-outline-secondary" href="{{ request.path }}">Отмена</a>
+    </form>
+</section>

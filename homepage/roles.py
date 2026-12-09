@@ -32,6 +32,9 @@ def role_context(request):
     return {
         "navigation_section": section,
         "teacher_mode": teacher,
+        "can_assign_subgroups": teacher and request.user.has_perms(
+            ("subgroups.add_membership", "subgroups.change_membership")
+        ),
         "can_edit_composition": teacher and request.user.has_perms(COMPOSITION_PERMISSIONS),
         "on_teacher_login": on_teacher_login,
         "role_destination": destination,
@@ -67,6 +70,10 @@ def switch_role(request):
         else:
             if target.view_name in {"students:expel", "students:delete"}:
                 destination = reverse("students:list")
+            elif target.view_name == "students:assign":
+                destination = reverse("students:detail", kwargs=target.kwargs)
+            elif target.view_name == "subgroups:edit":
+                destination = reverse("subgroups:detail", kwargs=target.kwargs)
             elif target.view_name == "groups:add":
                 destination = reverse("groups:list")
             elif target.view_name in {"groups:composition", "groups:edit", "groups:delete"}:

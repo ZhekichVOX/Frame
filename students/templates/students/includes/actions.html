@@ -1,5 +1,8 @@
 {% if teacher_mode %}
     <div class="student-actions">
+        {% if can_assign_subgroups and not student.expelled_at %}
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'students:assign' student.id %}">Назначить</a>
+        {% endif %}
         {% if perms.students.change_student and not student.expelled_at %}
             <a class="btn btn-outline-warning btn-sm" href="{% url 'students:expel' student.id %}">Отчислить</a>
         {% endif %}

@@ -15,6 +15,9 @@
                 <h1 class="card-title page-title">
                     Подгруппа {{ subgroup.number }}
                 </h1>
+                {% if can_assign_subgroups %}
+                    <a class="btn btn-primary mb-3" href="{% url 'subgroups:edit' subgroup.id %}">Редактировать подгруппу</a>
+                {% endif %}
 
                 <p class="card-text">
                     <strong>ID:</strong> {{ subgroup.id }}

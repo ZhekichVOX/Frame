@@ -132,3 +132,8 @@ a:hover { color: var(--brand-dark); }
     --bs-btn-hover-bg: #fff3d9;
     --bs-btn-hover-border-color: #b67a23;
 }
+
+
+.assignment-picker summary { color: var(--brand-dark); font-weight: 700; cursor: pointer; }
+.assignment-picker li label { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .55rem .1rem; cursor: pointer; }
+.assignment-picker small { color: var(--muted); margin-inline-start: auto; }
