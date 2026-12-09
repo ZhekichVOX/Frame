@@ -6,7 +6,7 @@
         <a class="btn btn-outline-secondary" href="{% url 'groups:detail' group.id %}">К группе</a>
     </div>
     {% if messages %}
-        {% for message in messages %}<p role="status" class="alert alert-success">{{ message }}</p>{% endfor %}
+        {% for message in messages %}<p role="status" class="alert {% if message.level_tag == 'error' %}alert-danger{% else %}alert-success{% endif %}">{{ message }}</p>{% endfor %}
     {% endif %}
     <section class="portal-panel mb-3" aria-labelledby="add-student">
         <h2 id="add-student">Добавить студента</h2>
@@ -18,12 +18,20 @@
         {{ add_form.name.errors }}
     </section>
     <section class="portal-panel" aria-labelledby="group-list">
-        <h2 id="group-list">Студенты</h2>
+        <div class="page-heading">
+            <h2 id="group-list">Студенты</h2>
+            {% if perms.subgroups.add_subgroup %}
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-primary btn-sm" type="submit" name="action" value="add_subgroup">Создать подгруппу</button>
+                </form>
+            {% endif %}
+        </div>
         {% if assignment_errors %}<div class="alert alert-danger" role="alert">{{ assignment_errors }}</div>{% endif %}
         {% if subgroups %}
             <p class="text-muted">Выберите новую подгруппу напротив студента и нажмите «Сохранить».</p>
-        {% elif students %}
-            <p class="text-muted">Подгруппы для этой учебной группы ещё не созданы.</p>
+        {% else %}
+            <p class="text-muted">Подгрупп пока нет. Создайте подгруппу, чтобы назначить в неё студентов.</p>
         {% endif %}
         <ul class="portal-records">
             {% for student in students %}

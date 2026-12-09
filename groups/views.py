@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
+from django.db.models import Max
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,7 +10,7 @@ from django.views.decorators.http import require_http_methods
 import roster
 from homepage.roles import role_context
 from students.models import Student
-from subgroups.models import Membership
+from subgroups.models import Membership, Subgroup
 
 from .forms import AddStudentForm, AssignmentForm, GroupForm
 from .models import Group
@@ -37,6 +38,18 @@ def composition(request, group_id):
         raise PermissionDenied
     group = get_object_or_404(Group, pk=group_id)
     action = request.POST.get("action")
+    if action == "add_subgroup":
+        require_teacher_permission(request, "subgroups.add_subgroup")
+        try:
+            with transaction.atomic():
+                locked = Group.objects.select_for_update().get(pk=group.pk)
+                last = locked.subgroups.aggregate(last=Max("number"))["last"] or 0
+                Subgroup.objects.create(group=locked, number=last + 1)
+        except IntegrityError:
+            messages.error(request, "Подгруппу не удалось создать. Попробуйте ещё раз.")
+        else:
+            messages.success(request, f"Создана подгруппа {last + 1}.")
+        return redirect("groups:composition", group_id=group.pk)
     add_form = AddStudentForm(request.POST if action == "add" else None)
     assignment_form = AssignmentForm(group, request.POST if action == "assign" else None)
     if action == "add" and add_form.is_valid():

@@ -127,3 +127,16 @@ def test_teacher_can_expel_then_delete_student(client):
     assert Student.objects.filter(pk=1).exists()
     assert client.post("/students/1/delete/").url == "/students/"
     assert not Student.objects.filter(pk=1).exists()
+
+def test_teacher_can_create_first_subgroup_and_assign_student(client):
+    teacher = get_user_model().objects.create_superuser("teacher-subgroups", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "teacher", "next": "/groups/2/"})
+    assert client.get("/groups/2/").content.decode().count("Удалить группу") == 1
+    student = Student.objects.create(name="Новый студент", group_id=2)
+    url = "/groups/2/composition/"
+    assert "Создать подгруппу" in client.get(url).content.decode()
+    assert client.post(url, {"action": "add_subgroup"}).url == url
+    subgroup = Subgroup.objects.get(group_id=2, number=1)
+    assert client.post(url, {"action": "assign", "student": student.pk, "subgroup": subgroup.pk}).url == url
+    assert Membership.objects.get(student=student).subgroup == subgroup

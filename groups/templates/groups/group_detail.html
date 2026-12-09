@@ -27,23 +27,14 @@
                     <strong>ID:</strong> {{ group.id }}
                 </p>
 
-                {% if teacher_mode and perms.groups.delete_group %}
-                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
-                {% endif %}
                 <p class="card-text">
                     <strong>Курс:</strong> {{ group.course }}
                 </p>
 
-                {% if teacher_mode and perms.groups.delete_group %}
-                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
-                {% endif %}
                 <p class="card-text">
                     <strong>Студентов:</strong> {{ students|length }}
                 </p>
 
-                {% if teacher_mode and perms.groups.delete_group %}
-                    <a class="btn btn-outline-danger mb-3" href="{% url 'groups:delete' group.id %}">Удалить группу</a>
-                {% endif %}
                 <p class="card-text">
                     <strong>Подгруппы:</strong>
                     {% include "subgroups/includes/split_status.html" %}
