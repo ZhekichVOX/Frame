@@ -16,13 +16,9 @@ def students(request):
     params = request.GET
     raw = params.get("group", "")
     group_id = int(raw) if len(raw) <= 9 and raw.isascii() and raw.isdecimal() else None
-    enrollment = (
-        "expelled" if role_context(request)["teacher_mode"] and params.get("enrollment") == "expelled"
-        else "active"
-    )
     rows = roster.students_query(
         group_id, params.get("q", "").strip()[:100], params.get("status", ""),
-        params.get("sort", ""), enrollment,
+        params.get("sort", ""),
     )
     page = Paginator(rows, 10).get_page(params.get("page"))
     query = params.copy()
@@ -30,7 +26,7 @@ def students(request):
     return render(request, "students/student_list.html", {
         "items": [roster.student_item(student) for student in page],
         "page": page, "total": page.paginator.count, "number_offset": page.start_index() - 1,
-        "filters": query.urlencode(), "enrollment": enrollment,
+        "filters": query.urlencode(),
     })
 
 

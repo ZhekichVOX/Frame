@@ -22,14 +22,6 @@
                 <option value="unassigned" {% if request.GET.status == 'unassigned' %}selected{% endif %}>Не назначена</option>
             </select>
         </label>
-        {% if teacher_mode %}
-            <label>Состав
-                <select name="enrollment">
-                    <option value="active">Действующие</option>
-                    <option value="expelled" {% if enrollment == 'expelled' %}selected{% endif %}>Отчисленные</option>
-                </select>
-            </label>
-        {% endif %}
         <label>Сортировка
             <select name="sort">
                 <option value="group">По группе и имени</option>
