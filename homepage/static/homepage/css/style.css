@@ -137,10 +137,3 @@ a:hover { color: var(--brand-dark); }
 .assignment-picker summary { color: var(--brand-dark); font-weight: 700; cursor: pointer; }
 .assignment-picker li label { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .55rem .1rem; cursor: pointer; }
 .assignment-picker small { color: var(--muted); margin-inline-start: auto; }
-
-
-.membership-picker { position: relative; }
-.membership-picker summary { list-style: none; }
-.membership-picker summary::-webkit-details-marker { display: none; }
-.membership-picker-panel { display: grid; gap: .55rem; margin-top: .5rem; padding: .65rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); }
-.membership-picker:not([open]) .membership-picker-panel { display: none; }

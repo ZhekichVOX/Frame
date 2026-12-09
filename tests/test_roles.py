@@ -64,8 +64,10 @@ def test_composition_shows_current_assignment_next_to_student(client):
     client.force_login(teacher)
     client.post("/mode/", {"role": "teacher", "next": "/groups/1/"})
     html = client.get("/groups/1/composition/").content.decode()
-    assert 'aria-label="Подгруппа: Студент 01"' in html
-    assert 'value="1" selected>Подгруппа 1' in html
+    assert 'href="/students/1/assign/"' in html
+    editor = client.get("/students/1/assign/").content.decode()
+    assert 'value="1" selected>Подгруппа 1' in editor
+    assert "Создать подгруппу" in editor
 
 def test_teacher_logout_ends_session_and_restores_student_view(client):
     teacher = get_user_model().objects.create_superuser("teacher-logout", password="test-password-only")
@@ -135,7 +137,7 @@ def test_teacher_can_create_first_subgroup_and_assign_student(client):
     assert client.get("/groups/2/").content.decode().count("Удалить группу") == 1
     student = Student.objects.create(name="Новый студент", group_id=2)
     url = "/groups/2/composition/"
-    assert "Создать подгруппу" in client.get(url).content.decode()
+    assert f'href="/students/{student.pk}/assign/"' in client.get(url).content.decode()
     assert client.post(url, {"action": "add_subgroup"}).url == url
     subgroup = Subgroup.objects.get(group_id=2, number=1)
     assert client.post(url, {"action": "assign", "student": student.pk, "subgroup": subgroup.pk}).url == url
