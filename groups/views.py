@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from urllib.parse import urlencode
+
 import roster
 from homepage.roles import role_context
 from students.models import Student
@@ -46,7 +48,11 @@ def composition(request, group_id):
             messages.error(request, "Подгруппу не удалось создать. Попробуйте ещё раз.")
         else:
             messages.success(request, f"Создана подгруппа {subgroup.number}.")
-        return redirect("groups:composition", group_id=group.pk)
+        location = reverse("groups:composition", kwargs={"group_id": group.pk})
+        opened = request.POST.get("open_student", "")
+        if opened.isascii() and opened.isdecimal() and len(opened) <= 18:
+            location += "?" + urlencode({"open_student": opened})
+        return redirect(location)
     add_form = AddStudentForm(request.POST if action == "add" else None)
     assignment_form = AssignmentForm(group, request.POST if action == "assign" else None)
     if action == "add" and add_form.is_valid():

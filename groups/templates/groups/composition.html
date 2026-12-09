@@ -21,38 +21,39 @@
         {{ add_form.name.errors }}
     </section>
     <section class="portal-panel" aria-labelledby="group-list">
-        <div class="page-heading">
-            <h2 id="group-list">Студенты</h2>
-            {% if perms.subgroups.add_subgroup %}
-                <form method="post">
-                    {% csrf_token %}
-                    <button class="btn btn-outline-primary btn-sm" type="submit" name="action" value="add_subgroup">Создать подгруппу</button>
-                </form>
-            {% endif %}
-        </div>
+        <h2 id="group-list">Студенты</h2>
         {% if assignment_errors %}<div class="alert alert-danger" role="alert">{{ assignment_errors }}</div>{% endif %}
-        {% if subgroups %}
-            <p class="text-muted">Выберите новую подгруппу напротив студента и нажмите «Сохранить».</p>
-        {% else %}
-            <p class="text-muted">Подгрупп пока нет. Создайте подгруппу, чтобы назначить в неё студентов.</p>
-        {% endif %}
         <ul class="portal-records">
             {% for student in students %}
                 <li class="membership-row">
                     <a href="{% url 'students:detail' student.id %}">{{ student.name }}</a>
-                    {% if subgroups %}
-                        <form method="post" class="membership-controls">
-                            {% csrf_token %}
-                            <input type="hidden" name="student" value="{{ student.id }}">
-                            <select name="subgroup" aria-label="Подгруппа: {{ student.name }}">
-                                <option value="">Без подгруппы</option>
-                                {% for subgroup in subgroups %}
-                                    <option value="{{ subgroup.id }}"{% if student.membership.subgroup_id == subgroup.id %} selected{% endif %}>Подгруппа {{ subgroup.number }}</option>
-                                {% endfor %}
-                            </select>
-                            <button type="submit" class="btn btn-outline-primary btn-sm" name="action" value="assign">Сохранить</button>
-                        </form>
-                    {% endif %}
+                    <details class="membership-picker"{% if student.id|stringformat:"s" == request.GET.open_student %} open{% endif %}>
+                        <summary class="btn btn-outline-primary btn-sm">Назначить</summary>
+                        <div class="membership-picker-panel">
+                            {% if subgroups %}
+                                <form method="post" class="membership-controls">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="student" value="{{ student.id }}">
+                                    <select name="subgroup" aria-label="Подгруппа: {{ student.name }}">
+                                        <option value="">Без подгруппы</option>
+                                        {% for subgroup in subgroups %}
+                                            <option value="{{ subgroup.id }}"{% if student.membership.subgroup_id == subgroup.id %} selected{% endif %}>Подгруппа {{ subgroup.number }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm" name="action" value="assign">Сохранить</button>
+                                </form>
+                            {% else %}
+                                <p class="text-muted mb-2">Подгрупп пока нет.</p>
+                            {% endif %}
+                            {% if perms.subgroups.add_subgroup %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="open_student" value="{{ student.id }}">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit" name="action" value="add_subgroup">Создать подгруппу</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </details>
                 </li>
             {% empty %}
                 <li class="text-muted">В этой группе пока нет студентов.</li>
