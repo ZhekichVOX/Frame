@@ -185,3 +185,23 @@ def test_direct_transfer_from_group_composition_requires_confirmation(client):
     assert Membership.objects.get(student_id=1).subgroup_id == 1
     assert client.post(url, dict(form, confirmation=response.context["token"])).url == url
     assert Membership.objects.get(student_id=1).subgroup_id == 2
+
+
+def test_student_mode_cannot_open_or_submit_subgroup_editors(client):
+    teacher = get_user_model().objects.create_superuser("teacher-readonly", password="test-password-only")
+    client.force_login(teacher)
+    client.post("/mode/", {"role": "student", "next": "/students/1/"})
+    profile = client.get("/students/1/")
+    subgroup = client.get("/subgroups/1/")
+    assert profile.wsgi_request.user.is_authenticated
+    assert "/students/1/assign/" not in profile.content.decode()
+    assert "/subgroups/1/edit/" not in subgroup.content.decode()
+    for path, data in (
+        ("/students/1/assign/", {"action": "create"}),
+        ("/students/1/assign/", {"subgroup": "2"}),
+        ("/subgroups/2/edit/", {"students": ["1"]}),
+        ("/groups/1/composition/", {"action": "add_subgroup"}),
+    ):
+        assert client.get(path).status_code == 403
+        assert client.post(path, data).status_code == 403
+    assert Membership.objects.get(student_id=1).subgroup_id == 1
