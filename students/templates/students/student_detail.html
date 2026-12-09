@@ -16,9 +16,6 @@
         <div class="card">
             <div class="card-body">
                 <h1 class="card-title page-title">{{ student.name }}</h1>
-                {% if student.expelled_at %}
-                    <p class="card-text"><span class="badge bg-secondary">Отчислен</span> {{ student.expelled_at|date:"d.m.Y" }}</p>
-                {% endif %}
                 {% include "students/includes/actions.html" %}
 
                 <p class="card-text">

@@ -125,13 +125,6 @@ a:hover { color: var(--brand-dark); }
 
 .student-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .card-body > .student-actions { margin-bottom: .85rem; }
-.student-actions .btn-outline-warning {
-    --bs-btn-color: #805100;
-    --bs-btn-border-color: #b67a23;
-    --bs-btn-hover-color: #593601;
-    --bs-btn-hover-bg: #fff3d9;
-    --bs-btn-hover-border-color: #b67a23;
-}
 
 
 .assignment-picker summary { color: var(--brand-dark); font-weight: 700; cursor: pointer; }

@@ -18,7 +18,7 @@ def create_subgroup(group):
 def assign_students(subgroup, student_ids, confirmation=""):
     locked = Subgroup.objects.select_for_update().get(pk=subgroup.pk)
     students = list(Student.objects.select_for_update().filter(
-        pk__in=student_ids, group_id=locked.group_id, expelled_at__isnull=True,
+        pk__in=student_ids, group_id=locked.group_id,
     ).order_by("pk"))
     if len(students) != len(student_ids):
         raise ValueError("Можно назначать только действующих студентов этой группы.")

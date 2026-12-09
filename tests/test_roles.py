@@ -106,13 +106,11 @@ def test_teacher_manages_groups_without_leaving_frame(client):
     assert client.post(detail + "delete/").url == "/groups/"
     assert client.get(detail).status_code == 404
 
-def test_teacher_can_delete_student_but_cannot_expel(client):
+def test_teacher_can_delete_student_with_confirmation(client):
     assert client.post("/students/1/delete/").status_code == 403
-    teacher = get_user_model().objects.create_superuser("teacher-enrollment", password="test-password-only")
+    teacher = get_user_model().objects.create_superuser("teacher-delete", password="test-password-only")
     client.force_login(teacher)
     client.post("/mode/", {"role": "teacher", "next": "/students/"})
-    assert "Отчислить" not in client.get("/students/").content.decode()
-    assert client.post("/students/1/expel/").status_code == 404
     assert Student.objects.filter(pk=1).exists()
     assert client.get("/students/1/delete/").status_code == 200
     assert Student.objects.filter(pk=1).exists()

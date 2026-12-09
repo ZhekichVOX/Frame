@@ -4,7 +4,6 @@ from django.db import models
 
 class Student(models.Model):
     name = models.CharField(max_length=160)
-    expelled_at = models.DateTimeField(null=True, blank=True, editable=False)
     group = models.ForeignKey("groups.Group", on_delete=models.PROTECT, related_name="students")
 
     class Meta:

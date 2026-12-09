@@ -27,7 +27,7 @@ class Command(BaseCommand):
         group = Group.objects.select_for_update().get(pk=group_id)
         if group.subgroups.exists():
             raise CommandError("Подгруппы уже сформированы.")
-        students = list(group.students.filter(expelled_at__isnull=True))
+        students = list(group.students.all())
         students.sort(key=lambda student: (student.name.casefold(), student.pk))
         error = get_validation_error(len(students), capacity)
         if error:

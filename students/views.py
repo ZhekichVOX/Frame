@@ -31,7 +31,7 @@ def students(request):
 
 
 def student_detail(request, student_id):
-    item = roster.student_detail(student_id, include_expelled=role_context(request)["teacher_mode"])
+    item = roster.student_detail(student_id)
     context = item or {"student": None, "subgroup": None}
     return render(request, "students/student_detail.html", context, status=200 if item else 404)
 
@@ -57,7 +57,7 @@ def student_assign(request, student_id):
         raise PermissionDenied
     student = get_object_or_404(
         Student.objects.select_related("group", "membership__subgroup"),
-        pk=student_id, expelled_at__isnull=True,
+        pk=student_id,
     )
     subgroups = student.group.subgroups.order_by("number")
     context = {"student": student, "subgroups": subgroups}

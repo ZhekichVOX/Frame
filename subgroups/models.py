@@ -41,7 +41,5 @@ class Membership(models.Model):
 
     def clean(self):
         super().clean()
-        if self.student_id and self.student.expelled_at:
-            raise ValidationError({"student": "Отчисленного студента нельзя включить в подгруппу."})
         if self.subgroup_id and self.student_id and self.subgroup.group_id != self.student.group_id:
             raise ValidationError({"student": "Студент должен учиться в той же группе."})
