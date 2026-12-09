@@ -3,13 +3,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 import roster
 from homepage.roles import role_context
 from subgroups.assignments import assign_students, create_subgroup
-from subgroups.models import Membership
 
 from .models import Student
 
@@ -43,25 +41,18 @@ def student_detail(request, student_id):
 
 
 @require_http_methods(["GET", "POST"])
-def student_action(request, student_id, action):
-    permission = "students.change_student" if action == "expel" else "students.delete_student"
+def student_delete(request, student_id):
+    permission = "students.delete_student"
     if not role_context(request)["teacher_mode"] or not request.user.has_perm(permission):
         raise PermissionDenied
     if request.method == "POST":
         with transaction.atomic():
             student = get_object_or_404(Student.objects.select_for_update(), pk=student_id)
-            if action == "expel":
-                if student.expelled_at is None:
-                    student.expelled_at = timezone.now()
-                    student.save(update_fields=["expelled_at"])
-                    Membership.objects.filter(student_id=student.pk).delete()
-                messages.success(request, "Студент отчислен.")
-                return redirect("students:detail", student_id=student_id)
             student.delete()
         messages.success(request, "Запись студента удалена.")
         return redirect("students:list")
     student = get_object_or_404(Student, pk=student_id)
-    return render(request, "students/student_action.html", {"student": student, "action": action})
+    return render(request, "students/student_action.html", {"student": student})
 
 
 @require_http_methods(["GET", "POST"])

@@ -68,7 +68,7 @@ def switch_role(request):
         except Resolver404:
             pass
         else:
-            if target.view_name in {"students:expel", "students:delete"}:
+            if target.view_name == "students:delete":
                 destination = reverse("students:list")
             elif target.view_name == "students:assign":
                 destination = reverse("students:detail", kwargs=target.kwargs)
